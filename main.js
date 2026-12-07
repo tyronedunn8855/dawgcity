@@ -98,10 +98,10 @@
   addEventListener('resize', onScrollUI);
   onScrollUI();
 
-  var lenis = null;
   function scrollToEl(t, done) {
-    if (lenis) lenis.scrollTo(t, { offset: t === document.body ? 0 : -10, duration: 1.2, onComplete: done });
-    else { (t === document.body ? window.scrollTo(0, 0) : t.scrollIntoView()); if (done) done(); }
+    var how = reduced ? 'auto' : 'smooth';
+    if (t === document.body) window.scrollTo({ top: 0, behavior: how }); else t.scrollIntoView({ behavior: how });
+    if (done) done();
   }
   function focusEl(t) {
     if (!t.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.setAttribute('tabindex', '-1');
@@ -135,7 +135,7 @@
       if (shell.getBoundingClientRect().top < stickTop - 6) {
         /* land the top of the menu card just under the nav so the first item is never hidden */
         var y = shell.getBoundingClientRect().top + (window.scrollY || 0) - 84;
-        if (lenis) lenis.scrollTo(y, { immediate: true }); else window.scrollTo(0, y);
+        window.scrollTo({ top: y, behavior: 'auto' });
       }
       if (animate) {
         gsap.fromTo(p.querySelectorAll('.mi, .fish-card'), { opacity: 0, y: 18 },
@@ -197,32 +197,30 @@
   document.querySelectorAll('h1 .chars').forEach(splitChars);
   document.querySelectorAll('.split').forEach(splitWords);
 
-  /* ── smooth scroll ── */
-  lenis = new Lenis({ lerp: .085 });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
-  gsap.ticker.lagSmoothing(0);
-  lenis.stop();
+  /* Native scrolling. A JS smooth-scroll layer measured as the main cause of dropped frames. */
 
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       var t = document.querySelector(a.getAttribute('href')); if (!t) return;
       e.preventDefault();
       if (a.id === 'to-top') return;
-      lenis.scrollTo(t, { offset: t.id === 'hero' ? 0 : -10, duration: 1.4, onComplete: function () { focusEl(t); } });
+      scrollToEl(t.id === 'hero' ? document.body : t, function () { focusEl(t); });
     });
   });
 
   /* ── nav: glass on scroll, hide going down, show going up ── */
   var nav = document.getElementById('nav'), lastY = 0;
-  lenis.on('scroll', function (e) {
-    var y = e.scroll;
+  var navTick = false;
+  addEventListener('scroll', function () { if (!navTick) { navTick = true; requestAnimationFrame(navUI); } }, { passive: true });
+  function navUI() {
+    navTick = false;
+    var y = window.scrollY;
     nav.classList.toggle('scrolled', y > 40);
     if (y > lastY + 2 && y > 500 && !nav.contains(document.activeElement)) nav.classList.add('hide');
     if (y < lastY - 2 || y <= 500) nav.classList.remove('hide');
     body.classList.toggle('nav-hidden', nav.classList.contains('hide'));
     lastY = y;
-  });
+  }
   nav.addEventListener('focusin', function () { nav.classList.remove('hide'); body.classList.remove('nav-hidden'); });
 
   /* ── initial hidden states ── */
@@ -245,7 +243,7 @@
   var started = false;
   function startSite() {
     if (started) return; started = true;
-    body.classList.remove('loading'); lenis.start(); intro.play(); ScrollTrigger.refresh();
+    body.classList.remove('loading'); intro.play(); ScrollTrigger.refresh();
   }
   /* The count follows real loading (fonts and the hero photo), eased so it never jumps, with a short
      floor so it reads, then the sheet lifts off the hero. Any key or tap skips it. */
@@ -285,11 +283,8 @@
   gsap.to('.hero-inner', { yPercent: -16, opacity: .15, ease: 'none',
     scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
 
-  /* ── ghost type drift ── */
-  document.querySelectorAll('[data-ghost]').forEach(function (g) {
-    gsap.fromTo(g, { xPercent: 6 }, { xPercent: -24, ease: 'none',
-      scrollTrigger: { trigger: g.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
+  /* Ghost type drift, the story photo and the final band move with CSS scroll timelines (style.css),
+     which the browser runs off the main thread. JS-scrubbed versions measured as dropped frames. */
 
   /* ── headline word reveals ── */
   document.querySelectorAll('.split').forEach(function (el) {
@@ -305,11 +300,6 @@
   ScrollTrigger.batch('.sig-grid .tilt', { start: 'top 90%',
     onEnter: function (b) { gsap.to(b, { opacity: 1, y: 0, duration: 1.15, ease: 'power3.out', stagger: .11 }); } });
 
-  /* ── story image clip reveal ── */
-  gsap.to('#story-frame', { clipPath: 'inset(0% 0% 0% 0% round 26px)', ease: 'none',
-    scrollTrigger: { trigger: '#story', start: 'top 85%', end: 'center 55%', scrub: true } });
-  gsap.to('#story-img', { scale: 1, ease: 'none',
-    scrollTrigger: { trigger: '#story', start: 'top bottom', end: 'bottom top', scrub: true } });
 
   /* ── number counters ── */
   document.querySelectorAll('[data-count]').forEach(function (el) {
@@ -319,30 +309,16 @@
     } });
   });
 
-  /* ── section transitions: each section's content settles in from below and eases back as it leaves,
-     so one section hands off to the next instead of just scrolling past ── */
-  gsap.utils.toArray('#signature > .wrap, #menu > .wrap, #story > .wrap, #reviews > .wrap, #visit > .wrap').forEach(function (w) {
-    gsap.fromTo(w, { y: 90, scale: .965 }, { y: 0, scale: 1, ease: 'none',
-      scrollTrigger: { trigger: w.parentElement, start: 'top bottom', end: 'top 35%', scrub: .6 } });
-    gsap.to(w, { y: -60, opacity: .35, ease: 'none',
-      scrollTrigger: { trigger: w.parentElement, start: 'bottom 45%', end: 'bottom top', scrub: .6 } });
-  });
   /* the at-a-glance strip slides up out of the hero */
   gsap.from('.g-item', { y: 40, opacity: 0, duration: .9, ease: 'power3.out', stagger: .1,
     scrollTrigger: { trigger: '#glance', start: 'top 92%' } });
   /* the 3D dawg: copy slides in from the left while the stage opens */
-  gsap.from('.d3-copy', { x: -80, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#dawg3d', start: 'top 85%', end: 'top 35%', scrub: .6 } });
-  gsap.fromTo('.d3-stage', { clipPath: 'inset(12% 12% 12% 12% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
-    scrollTrigger: { trigger: '#dawg3d', start: 'top 90%', end: 'top 30%', scrub: .6 } });
+  gsap.from('.d3-copy', { x: -80, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '#dawg3d', start: 'top 80%' } });
+  gsap.from('.d3-stage', { scale: .86, opacity: 0, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: '#dawg3d', start: 'top 80%' } });
   /* the map wipes open */
-  gsap.fromTo('.map', { clipPath: 'inset(0% 0% 100% 0% round 26px)' }, { clipPath: 'inset(0% 0% 0% 0% round 26px)', ease: 'none',
-    scrollTrigger: { trigger: '#visit', start: 'top 80%', end: 'top 30%', scrub: .6 } });
+  gsap.from('.map', { y: 60, opacity: 0, duration: 1, ease: 'power3.out',
+    scrollTrigger: { trigger: '#visit', start: 'top 80%' } });
 
-  /* ── final band parallax ── */
-  gsap.fromTo('#final-bg', { yPercent: -8 }, { yPercent: 8, ease: 'none',
-    scrollTrigger: { trigger: '#final', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.from('.final', { scale: .92, borderRadius: 60, ease: 'none',
-    scrollTrigger: { trigger: '#final', start: 'top bottom', end: 'top 30%', scrub: true } });
 
   /* ── pinned horizontal reel (desktop) ── */
   var mm = gsap.matchMedia();

@@ -7,8 +7,6 @@
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html.lenis,html.lenis body{height:auto}
-.lenis.lenis-smooth{scroll-behavior:auto!important}
 html{overflow-x:clip}
 body{background:var(--bg);color:var(--cream);font-family:'Barlow',sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
 /* the loader only exists for first visits with JS on; repeat visits skip it (see inline script in <head>) */
@@ -25,10 +23,9 @@ h1,h2,h3{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase
 :focus-visible{outline:2px solid var(--mustard);outline-offset:4px;border-radius:6px}
 
 /* film grain */
-body::after{content:'';position:fixed;inset:-50%;z-index:300;pointer-events:none;opacity:.07;
+body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;opacity:.07;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation:grain 1s steps(6) infinite}
-@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+  }
 
 /* ───────── buttons with depth ───────── */
 .btn{position:relative;display:inline-flex;align-items:center;gap:14px;
@@ -96,7 +93,7 @@ body.has-cursor #cursor{opacity:1}
 #nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;width:min(1360px,calc(100% - 28px));
   display:flex;align-items:center;gap:28px;padding:10px 12px 10px 18px;border-radius:20px;
   transition:transform .55s var(--ease),background .4s,box-shadow .4s}
-#nav.scrolled{background:rgba(20,16,15,.72);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
+#nav.scrolled{background:rgba(20,16,15,.94);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.05),0 20px 40px -18px rgba(0,0,0,.9)}
 #nav.hide{transform:translate(-50%,-140%)}
 .nav-logo{display:block;padding:0 2px;border-radius:10px}
@@ -168,7 +165,7 @@ h2 .serif{color:var(--mustard);font-size:.82em}
   background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.2),transparent 55%)}
 .tilt:hover .glare{opacity:1}
 .card-info{position:absolute;left:12px;right:12px;bottom:12px;padding:16px 16px 14px;border-radius:16px;
-  background:rgba(14,11,10,.68);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:linear-gradient(180deg,rgba(24,19,17,.9),rgba(12,9,8,.94));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06)}
 .card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .card-info h3{font-size:23px;line-height:1.05}
@@ -223,8 +220,8 @@ body.nav-hidden .tabs{top:12px}
 /* ───────── story ───────── */
 .story{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,110px);align-items:center;position:relative;z-index:1}
 .story-media{position:relative}
-.story-media .frame{border-radius:26px;overflow:hidden;clip-path:inset(8% 8% 8% 8% round 26px);box-shadow:0 40px 70px -34px rgba(0,0,0,.95)}
-.story-media img{width:100%;aspect-ratio:4/4.6;object-fit:cover;transform:scale(1.25)}
+.story-media .frame{border-radius:26px;overflow:hidden;will-change:transform;box-shadow:0 40px 70px -34px rgba(0,0,0,.95)}
+.story-media img{width:100%;aspect-ratio:4/4.6;object-fit:cover}
 .badge{position:absolute;right:-14px;bottom:28px;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;text-align:center;
   background:linear-gradient(180deg,#FFD24A,var(--mustard) 55%,var(--mustard-lo));color:#1A1206;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.15),0 8px 0 var(--mustard-edge),0 24px 40px -12px rgba(0,0,0,.8);transform:rotate(-8deg)}
@@ -269,7 +266,7 @@ body.nav-hidden .tabs{top:12px}
 
 /* ───────── final ───────── */
 #final{padding:clamp(90px,12vw,170px) clamp(20px,4vw,56px)}
-.final{position:relative;border-radius:32px;overflow:hidden;min-height:560px;display:flex;align-items:center;justify-content:center;text-align:center;padding:60px 24px;
+.final{position:relative;will-change:transform;border-radius:32px;overflow:hidden;min-height:560px;display:flex;align-items:center;justify-content:center;text-align:center;padding:60px 24px;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .final-bg{position:absolute;inset:-12% 0}
 .final-bg img{width:100%;height:100%;object-fit:cover;filter:blur(3px) saturate(1.15);transform:scale(1.05)}
@@ -355,8 +352,7 @@ body.show-top .to-top{opacity:1;visibility:visible;transform:none}
   html.rm .mq-track {animation:none}
   html.rm .hero-tag i, html.rm .scroll-ind::after {animation:none}
   html.rm * {transition-duration:.01ms!important}
-  html.rm .story-media .frame {clip-path:none}
-  html.rm .story-media img, html.rm .shot-img img {transform:none}
+  html.rm .shot-img img {transform:none}
 }
 
 /* Motion toggle (footer): full motion by default, visitors can turn it off */
@@ -367,7 +363,7 @@ body.show-top .to-top{opacity:1;visibility:visible;transform:none}
 .d3-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center}
 .d3-copy h2{font-size:clamp(46px,7vw,110px);line-height:.92;margin-bottom:22px}
 .d3-sub{color:var(--ash);font-size:clamp(17px,1.3vw,20px);max-width:30em;margin-bottom:28px}
-.d3-stage{position:relative;margin:0;aspect-ratio:4/3;width:100%}
+.d3-stage{position:relative;margin:0;will-change:transform;aspect-ratio:4/3;width:100%}
 .d3-stage img,.d3-stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .d3-stage img{object-fit:contain;transition:opacity .5s ease}
 .d3-stage canvas{opacity:0;transition:opacity .5s ease}
@@ -420,3 +416,17 @@ body.show-top .to-top{opacity:1;visibility:visible;transform:none}
 /* four buttons in the phone bar: stack icon over label so they fit */
 @media (max-width:560px){.quickbar .qb{flex-direction:column;gap:3px;font-size:12px;padding:6px 2px}}
 .story .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Scroll-linked motion that runs on the compositor (Chrome, Edge, Safari 26+); other browsers show the still layout. */
+@supports (animation-timeline: view()) {
+  html:not(.rm) [data-ghost]{animation:dc-ghost linear both;animation-timeline:view()}
+  html:not(.rm) #story-frame{animation:dc-open linear both;animation-timeline:view();animation-range:entry 10% cover 50%}
+  html:not(.rm) #story-img{animation:dc-zoom linear both;animation-timeline:view()}
+  html:not(.rm) #final-bg{animation:dc-drift linear both;animation-timeline:view()}
+  html:not(.rm) .final{animation:dc-grow linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+  @keyframes dc-ghost{from{transform:translate3d(6%,0,0)}to{transform:translate3d(-24%,0,0)}}
+  @keyframes dc-open{from{transform:scale(.86)}to{transform:none}}
+  @keyframes dc-zoom{from{transform:scale(1.25)}to{transform:none}}
+  @keyframes dc-drift{from{transform:translate3d(0,-8%,0)}to{transform:translate3d(0,8%,0)}}
+  @keyframes dc-grow{from{transform:scale(.92)}to{transform:none}}
+}

@@ -25,7 +25,7 @@
 /* Runs before paint: mark JS on, and skip the intro loader for anyone who has
    already seen it this browser session (or who prefers reduced motion). */
 (function(d){var c=d.documentElement.classList;c.add('js');
-/* the loader plays on every load; the footer motion toggle skips it */if(window.__rm)c.add('no-loader');
+/* the loader plays once per browser session; the footer motion toggle skips it */var seen=false;try{seen=!!sessionStorage.getItem('dc-seen');sessionStorage.setItem('dc-seen','1')}catch(e){}if(window.__rm||seen)c.add('no-loader');
 /* safety net: if scripts fail to load, never leave the page stuck behind the loader */
 setTimeout(function(){var b=d.body;if(b&&b.classList.contains('loading')){b.classList.remove('loading');c.add('no-loader');}},7000);})(document);
 </script>
@@ -116,7 +116,7 @@ setTimeout(function(){var b=d.body;if(b&&b.classList.contains('loading')){b.clas
   <div class="wrap d3-grid">
     <div class="d3-copy">
       <div class="eyebrow rv"><b>3D</b>Spin the dawg</div>
-      <h2 class="split" id="d3-title">19 styles, <span class="serif">all beef</span></h2>
+      <h2 class="split" id="d3-title">Your style, <span class="serif">all beef</span></h2>
       <p class="d3-sub rv">Every dawg starts the same way: 100% all-beef in natural casing. Keep scrolling to load this one up with mustard and ketchup.</p>
       <div class="hero-cta rv">
         <span class="mag"><a class="btn btn-red" href="https://www.meandu.app/dawgcity-3rdstmh/pickup/dawg-city" target="_blank" rel="noopener">
@@ -140,7 +140,7 @@ setTimeout(function(){var b=d.body;if(b&&b.classList.contains('loading')){b.clas
         <div class="eyebrow rv"><b>01</b>House favorites</div>
         <h2 class="split">Signature <span class="serif">dawgs</span></h2>
       </div>
-      <p class="sec-note rv">19 different styles of hotdogs.</p>
+      <p class="sec-note rv">Boss Hogg, Hickory, Slaw and Chili Cheese.</p>
     </div>
     <div class="sig-grid">
       <div class="tilt"><article class="card" data-cursor="view">
@@ -307,7 +307,6 @@ setTimeout(function(){var b=d.body;if(b&&b.classList.contains('loading')){b.clas
       <p class="body rv">Dawg City started in 2021 with one idea: take a 100% all-beef hotdog in its natural casing, then top it with quality sausage, brats, and fresh local ingredients until it tastes like nowhere else in Milwaukee.</p>
       <p class="body rv">Chicago sport peppers, Philly shaved steak, Southern pulled pork and slaw. Grab a seat at the dine-in bar on the first floor of 3rd St. Market Hall, or take your food over to the game.</p>
       <div class="stats rv">
-        <div class="stat"><b><span data-count="19">19</span></b><span>Styles of dawgs</span></div>
         <div class="stat"><b><span data-count="100">100</span><span class="u">%</span></b><span>All-beef franks</span></div>
         <div class="stat"><b><span data-count="7">7</span></b><span>Days a week</span></div>
       </div>
@@ -424,6 +423,8 @@ setTimeout(function(){var b=d.body;if(b&&b.classList.contains('loading')){b.clas
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Pickup</span></a>
   <a class="qb" href="https://www.doordash.com/store/dawg-city---3rd-street-market-hall-milwaukee-23983580/" target="_blank" rel="noopener">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>Delivery</span></a>
+  <a class="qb" href="#menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></a>
   <a class="qb" href="https://maps.google.com/?q=3rd+St+Market+Hall+Milwaukee" target="_blank" rel="noopener">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><span>Directions</span></a>
 </nav>

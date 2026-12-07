@@ -305,7 +305,7 @@ body.show-top .to-top{opacity:1;visibility:visible;transform:none}
   .sig-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:900px){
-  .quickbar{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;position:fixed;left:10px;right:10px;bottom:0;z-index:95;
+  .quickbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:fixed;left:10px;right:10px;bottom:0;z-index:95;
     padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;
     background:rgba(20,16,15,.94);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 -12px 30px -10px rgba(0,0,0,.9);
     transform:translateY(110%);transition:transform .4s var(--ease)}
@@ -317,6 +317,7 @@ body.show-top .to-top{opacity:1;visibility:visible;transform:none}
   footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   body.show-qb .to-top{bottom:calc(80px + env(safe-area-inset-bottom))}
   .nav-links > a{display:none}
+  .nav-links > a[href="#menu"]{display:inline-flex;align-items:center;min-height:44px;background:rgba(11,8,7,.85);border-radius:12px}
   .nav-links .mag{margin-left:0}
   .hero-row{grid-template-columns:1fr}
   .scroll-ind{display:none}
@@ -415,3 +416,7 @@ body.show-top .to-top{opacity:1;visibility:visible;transform:none}
   .mi-price{font-size:18px}
   .panel.on{gap:0}
 }
+
+/* four buttons in the phone bar: stack icon over label so they fit */
+@media (max-width:560px){.quickbar .qb{flex-direction:column;gap:3px;font-size:12px;padding:6px 2px}}
+.story .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
